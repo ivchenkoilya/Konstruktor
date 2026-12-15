@@ -203,7 +203,29 @@ function changeView(v){
  view=v;reset()
 }
 function magnify(v){zoom=clamp(v,.45,4.5);tools();request()}
+const symbolSun='<circle cx="12" cy="12" r="4.3"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m0-14.8-1.8 1.8M6.4 17.6l-1.8 1.8"/>'
+const symbolMoon='<path d="M20.9 14.1A9.15 9.15 0 0 1 9.9 3.1a9.12 9.12 0 1 0 11 11Z"/>'
+function themeButtons(){
+ const label=darkUI()?'Включить светлую тему':'Включить тёмную тему'
+ for(const el of document.querySelectorAll('.themeSwitch')){
+  el.title=label;el.setAttribute('aria-label',label)
+  el.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(darkUI()?symbolSun:symbolMoon)+'</svg>'
+ }
+}
+function toggleTheme(){
+ paintTheme(darkUI()?'light':'dark')
+ try{localStorage.setItem(themeKey,themeRoot.dataset.theme)}catch{}
+ if(new URLSearchParams(location.search).has('theme')){
+  try{const u=new URL(location.href);u.searchParams.delete('theme');history.replaceState(history.state,'',u.href)}catch{}
+ }
+ themeButtons();request()
+}
+window.addEventListener('storage',e=>{
+ if(e.key===themeKey){paintTheme(e.newValue);themeButtons();request()}
+})
+themeButtons()
 const actions={
+ theme:toggleTheme,
  ownership:()=>amend(()=>{let a=project.held[project.active];if(own(sel))a.splice(a.indexOf(sel),1);else a.push(sel)}),
  undo:()=>undo(historyBack,forward),redo:()=>undo(forward,historyBack),rotate,remove,info,help,room:roomForm,dimensions:editDims,check,bill,plans,export:exportsMenu,
  hideCat:()=>{hide();if(!small())body.classList.add('hideL')},showCat:()=>panel('cat'),hideDetails:()=>{hide();if(!small())body.classList.add('hideR')},details:()=>panel('det'),
@@ -219,7 +241,7 @@ const actions={
  clear:()=>{sheet.close();amend(()=>{project.plans[project.active]={};project.extra[project.active]=[];sel=null});if(view==='walk')resetWalk();notify('План очищен. Отмена вернёт оборудование.')},
  roomReset:()=>Object.entries(startRoom).forEach(([k,v])=>$('roomform').elements[k].value=v),
  defaultDim:()=>{sheet.close();amend(()=>delete project.dims[sel])},
- png:()=>{render();let cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=ink.width;cv.height=ink.height;c.fillStyle='#f0f2f4';c.fillRect(0,0,cv.width,cv.height);if(view!=='flat')c.drawImage(world,0,0,cv.width,cv.height);c.drawImage(ink,0,0);download('-view.png',cv.toDataURL())},
+ png:()=>{render();let cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=ink.width;cv.height=ink.height;c.fillStyle=darkUI()?'#111419':'#f0f2f4';c.fillRect(0,0,cv.width,cv.height);if(view!=='flat')c.drawImage(world,0,0,cv.width,cv.height);c.drawImage(ink,0,0);download('-view.png',cv.toDataURL())},
  map:()=>download('-plan.png',preview(2400)),pdf:printPlan,save:()=>download('.json','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(project))),load:()=>$('pick').click()
 }
 $('pick').onchange=async e=>{try{

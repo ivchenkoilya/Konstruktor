@@ -166,3 +166,102 @@ body.walking #tourHud{display:block;position:absolute;inset:0;pointer-events:non
 @media(max-height:540px){#tourTip{display:none}}
 @media(max-width:366px){#tourPlan{max-width:34vw}}
 
+
+/* The editor and the walkthrough share one appearance preference. */
+:root{color-scheme:light}
+.themeSwitch{display:inline-flex;flex:none;align-items:center;justify-content:center}
+header .themeSwitch{height:39px;width:39px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+header .themeSwitch:hover{background:#e8ebee}
+.themeSwitch svg{width:19px;height:19px}
+@media(prefers-reduced-motion:no-preference){
+ .themeSwitch svg{animation:appear .24s ease-out}
+ @keyframes appear{from{transform:rotate(-40deg) scale(.72);opacity:.28}}
+}
+:root[data-theme=dark]{
+ color-scheme:dark;
+ --ink:#f3f5f8;--sub:#adb5c2;--line:#2c3038;--bg:#20242b;
+ --surface:#111317;--panel:#171a1f;--hover:#272c34;
+ --edge:#363c46;--warm:#ff885d;--tint:#38241e;
+ --accent:#ff6633
+}
+[data-theme=dark] *{scrollbar-color:#414956 transparent}
+[data-theme=dark] :is(body,header,aside,#mobile){background:var(--surface)}
+[data-theme=dark] button:hover{background:var(--hover)}
+[data-theme=dark] .themeSwitch{color:#ffb079}
+[data-theme=dark] header .themeSwitch{background:#29211f;border-color:#4c3329}
+[data-theme=dark] header .themeSwitch:hover{background:#432c23}
+[data-theme=dark] .primary,[data-theme=dark] #tag{color:#190d09}
+[data-theme=dark] .primary:hover{background:#ff895b}
+[data-theme=dark] :is(.black,.active){background:#f1f3f7;color:#15171a}
+[data-theme=dark] :is(.active,.black):hover{background:#d6dbe3}
+[data-theme=dark] .outline{background:var(--bg);border-color:var(--edge)}
+[data-theme=dark] .outline:hover{background:#343941}
+[data-theme=dark] .danger{color:#ff9184;background:#3b201f}
+[data-theme=dark] :is(.link,.brand,.inside a,.dial output){color:var(--warm)}
+[data-theme=dark] .link:hover{background:none;color:#ffa385}
+[data-theme=dark] :is(.search,.group,.search input::placeholder){color:var(--sub)}
+[data-theme=dark] .search:focus-within{box-shadow:0 0 0 1px var(--accent)}
+[data-theme=dark] #filters button:not(.active){color:#c6cdd6}
+[data-theme=dark] .tile:hover{background:var(--bg)}
+[data-theme=dark] :is(.tile.chosen,.pick.current){background:var(--tint)}
+[data-theme=dark] .tile button{background:#2e343c}
+[data-theme=dark] .tile .on{background:#173830;color:#83dcba}
+[data-theme=dark] .tile button:hover{background:#434a55}
+[data-theme=dark] :is(.count,#nlist){background:var(--bg);color:#c7cdd6}
+[data-theme=dark] #work{background:radial-gradient(ellipse at 50% 46%,#21262f 0%,#111419 52%,#090b0e 98%)}
+[data-theme=dark] #work:before{background:radial-gradient(#8796ac4d .75px,transparent 1px) 0 0/19px 19px}
+[data-theme=dark] #world:not(.indoor){filter:drop-shadow(0 13px 15px #0008) drop-shadow(0 3px 4px #0005)}
+[data-theme=dark] :is(.float,#mobileInfo:not(:empty)){
+ background:#1b1f25;border-color:#ffffff1a;box-shadow:0 4px 16px #0003,inset 0 1px #ffffff04
+}
+[data-theme=dark] :is(.float:not(div):hover,#mobile button:hover){background:#2d333b}
+[data-theme=dark] .modes [data-act="walk"],[data-theme=dark] #tools .marked{background:#402820;color:var(--warm)}
+[data-theme=dark] .modes [data-act="walk"]:hover{background:#593121}
+[data-theme=dark] #status{background:#12151a}
+[data-theme=dark] #warning{color:#f7c275}
+[data-theme=dark] #warning.good{color:#77debb}
+[data-theme=dark] #warning.bad{color:#ff8b79}
+[data-theme=dark] :is(.control,.fields) input{background:#101216;border-color:var(--edge)}
+[data-theme=dark] :is(dialog,.modalhead){background:var(--panel)}
+[data-theme=dark] dialog{box-shadow:0 26px 90px #0009,inset 0 0 0 1px #ffffff14}
+[data-theme=dark] dialog::backdrop,[data-theme=dark] #shade{background:#010309a3}
+[data-theme=dark] .thumb{background:#d9dfe6;color:#414958}
+[data-theme=dark] .thumb img{mix-blend-mode:multiply}
+[data-theme=dark] :is(.hero,.bigpic){background:#e7ebef;border-radius:12px}
+[data-theme=dark] .hero img{mix-blend-mode:multiply}
+[data-theme=dark] .hero svg{color:#111820;background:#ffffffc9;border:none;right:7px;top:7px}
+[data-theme=dark] .bigpic{background:#fff;padding:10px}
+[data-theme=dark] .pick img{border-radius:7px}
+[data-theme=dark] #toast{background:#e5e9ef;color:#12151a}
+[data-theme=dark] .frost{background:#12151bef;border-color:#ffffff29;box-shadow:0 5px 16px #0003}
+[data-theme=dark] .frost:hover{background:#23272e}
+[data-theme=dark] #joystick{background:#0d0f15ae;border-color:#ffffff66;box-shadow:inset 0 0 0 6px #ffffff09,0 4px 20px #0002}
+[data-theme=dark] #stick{background:linear-gradient(145deg,#454953,#1d2027);box-shadow:0 5px 13px #0008,inset 0 0 0 1px #ffffff57,0 0 0 5px #ffffff12}
+[data-theme=dark] #joystick.moving #stick{box-shadow:0 4px 16px #0006,0 0 0 5px #fa5c273d,0 0 0 1px var(--accent)}
+@media(max-width:820px) and (min-width:681px){header{gap:4px;padding:0 8px}#project{gap:3px;font-size:13px}#budget{gap:5px}}
+@media(max-width:680px){
+ header .themeSwitch{height:36px;width:36px;border-radius:10px}
+ #history button{padding:5px;min-width:27px}
+ .tourTop{gap:6px}
+ .tourTop .square{flex:none}
+ #tourPlan{min-width:0}
+}
+@media(max-width:415px){
+ header{padding:0 9px;gap:4px}
+ #budget{padding:4px 2px}
+ .logo{gap:2px}.logo svg{margin-right:1px}
+ .tourTop{left:max(env(safe-area-inset-left),9px);right:max(env(safe-area-inset-right),9px);gap:5px}
+ .tourTop button{padding:0 7px}
+}
+@media(max-width:380px){
+ header{gap:3px;padding:0 7px}#budget{font-size:12px}
+ header .primary{padding:0 8px}
+ #tourPlan{padding:0 6px}
+}
+@media(max-width:360px){
+ .logo{font-size:13px;letter-spacing:-.6px}
+ #tourPlan svg:first-child{display:block}#tourPlan span{display:none}
+}
+@media(max-width:334px){
+ .logo{font-size:0;gap:0}.logo svg{width:28px}
+}

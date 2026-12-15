@@ -1,12 +1,27 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ALIV SPORT · Конструктор зала</title><link rel="stylesheet" href="style.css?v=4"></head>
+<meta name="theme-color" content="#ffffff">
+<script>
+// Apply the saved palette before the first paint. Explicit links affect this visit only.
+const themeKey='aliv.studio.theme'
+const themeRoot=document.documentElement
+const darkUI=()=>themeRoot.dataset.theme==='dark'
+function paintTheme(t){
+ themeRoot.dataset.theme=t==='dark'?'dark':'light'
+ document.querySelector('meta[name="theme-color"]').content=darkUI()?'#111317':'#ffffff'
+}
+function storedTheme(){try{return localStorage.getItem(themeKey)}catch{return null}}
+const themeParam=new URLSearchParams(location.search).get('theme')
+paintTheme(['dark','light'].includes(themeParam)?themeParam:storedTheme())
+</script>
+<title>ALIV SPORT · Конструктор зала</title><link rel="stylesheet" href="style.css?v=5"></head>
 <body>
 <header>
 <div class="logo"><svg viewBox="0 0 42 32"><path d="M0 30 17 2h10L10 30zm15 0 6-10h8l-4-7 6-10 11 27z" fill="#fa5524"/></svg>ALIV<span>SPORT</span></div>
 <div class="vline"></div>
 <button data-act="room" id="project"><span>Тренажёрный зал<small id="headsize"></small></span><i data-i="Settings2"></i></button>
 <div class="spacer"></div>
+<button class="themeSwitch" data-act="theme" type="button" aria-label="Сменить тему"></button>
 <div id="history"><button data-act="undo" title="Отменить (Ctrl Z)"><i data-i="Undo2"></i></button><button data-act="redo" title="Повторить (Ctrl Y)"><i data-i="Redo2"></i></button></div>
 <div class="vline"></div>
 <button id="budget" data-act="bill"><i data-i="ClipboardList"></i><span id="cost"></span><i data-i="ChevronDown"></i></button>
@@ -33,6 +48,7 @@
 <button class="frost" data-act="orbit" title="Выйти из прогулки"><i data-i="ChevronLeft"></i>К плану</button>
 <button class="frost" data-act="plans" id="tourPlan"><i data-i="Layers"></i><span>Вариант</span><i data-i="ChevronDown"></i></button>
 <div class="spacer"></div>
+<button class="themeSwitch frost square" data-act="theme" type="button" aria-label="Сменить тему"></button>
 <button class="frost square" data-act="shot" aria-label="Снимок" title="Снимок зала"><i data-i="Camera"></i></button>
 <button class="frost square" data-act="tourSettings" aria-label="Настройки прогулки" title="Настройки прогулки"><i data-i="SlidersHorizontal"></i></button>
 </div>
@@ -47,6 +63,6 @@
 </main>
 <nav id="mobile"></nav><div id="shade"></div>
 <dialog id="modal"></dialog><div id="toast" role="status"></div><input type="file" id="pick" accept=".json" hidden>
-<script src="three.min.js?v=4"></script><script src="icons.js?v=4"></script><script src="catalog.js?v=4"></script>
-<script src="machines.js?v=4"></script><script src="state.js?v=4"></script><script src="view.js?v=4"></script><script src="finish.js?v=4"></script><script src="interior.js?v=4"></script><script src="tour.js?v=4"></script><script src="app.js?v=4"></script>
+<script src="three.min.js?v=5"></script><script src="icons.js?v=5"></script><script src="catalog.js?v=5"></script>
+<script src="machines.js?v=5"></script><script src="state.js?v=5"></script><script src="view.js?v=5"></script><script src="finish.js?v=5"></script><script src="interior.js?v=5"></script><script src="tour.js?v=5"></script><script src="app.js?v=5"></script>
 </body></html>

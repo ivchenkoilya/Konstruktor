@@ -159,9 +159,9 @@ function draw3(){
 function meter(a,b,text){
  let c=ctx,ang=Math.atan2(b[1]-a[1],b[0]-a[0]),len=Math.hypot(a[0]-b[0],a[1]-b[1])
  if(ang>pi/2||ang< -pi/2)ang+=pi
- c.save();c.translate((a[0]+b[0])/2,(a[1]+b[1])/2);c.rotate(ang);c.strokeStyle='#808890';c.lineWidth=1;c.beginPath()
+ c.save();c.translate((a[0]+b[0])/2,(a[1]+b[1])/2);c.rotate(ang);c.strokeStyle=(darkUI()?'#9ba6b7':'#808890');c.lineWidth=1;c.beginPath()
  for(let k of [-1,1]){c.moveTo(k*len/2,-4);c.lineTo(k*len/2,4);c.moveTo(k*len/2,0);c.lineTo(k*26,0)}
- c.stroke();c.fillStyle='#454a50';c.font='bold 11px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,0);c.restore()
+ c.stroke();c.fillStyle=(darkUI()?'#f4f6fb':'#454a50');c.font='bold 11px Inter';c.textAlign='center';c.textBaseline='middle';c.fillText(text,0,0);c.restore()
 }
 function rect(x,y,w,h,fill,border,r=0,t=1){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(border){ctx.lineWidth=t;ctx.strokeStyle=border;ctx.stroke()}
@@ -176,27 +176,29 @@ function drawFlat(){
  scale=Math.min((W-29)/(w+2.35),Math.max(100,H-188)/d)*zoom;focusX=(W-scale*w)/2+pan[0];focusY=(H-scale*d)/2+pan[1]-(small()&&innerWidth<=600&&innerHeight>=730?33:0)
  let s=scale,u=s*w,v=s*d
  c.save();c.translate(focusX,focusY)
- rect(0,0,u,v,'#fcfcfc','#404752',1,2.5)
- c.strokeStyle='#e2e5e9';c.lineWidth=.85;c.beginPath()
+ rect(0,0,u,v,(darkUI()?'#1c2128':'#fcfcfc'),(darkUI()?'#a3afbf':'#404752'),1,2.5)
+ c.strokeStyle=(darkUI()?'#343b45':'#e2e5e9');c.lineWidth=.85;c.beginPath()
  for(let i=1;i<w;i++){c.moveTo(i*s,0);c.lineTo(i*s,v)}
  for(let i=1;i<d;i++){c.moveTo(0,i*s);c.lineTo(u,i*s)}
  c.stroke()
  for(let x of [-.93*s,u+.12*s]){
-  for(let i=0;i<6;i++)rect(x,i*v/6,.82*s,v/6-2,'#d7dce1','#c4cbd2',3)
-  c.save();c.translate(x+.4*s,v/2);c.rotate(-pi/2);c.fillStyle='#5e6570';c.font='bold 10px Inter';c.textAlign='center';c.fillText('М А Т Ы',0,4);c.restore()
+  for(let i=0;i<6;i++)rect(x,i*v/6,.82*s,v/6-2,(darkUI()?'#303741':'#d7dce1'),(darkUI()?'#515d6a':'#c4cbd2'),3)
+  c.save();c.translate(x+.4*s,v/2);c.rotate(-pi/2);c.fillStyle=(darkUI()?'#c6d1de':'#5e6570');c.font='bold 10px Inter';c.textAlign='center';c.fillText('М А Т Ы',0,4);c.restore()
  }
  for(let x of [.02,.22,.61,.81])rect(x*u,-3,.165*u,6,'#a4d5ec','#547d9e',1)
  let lane=aisle()
- rect((lane.x-lane.w/2)*s,(d-lane.d)*s,lane.w*s,lane.d*s,'#d7e9e5a8')
- c.save();c.translate(u/2,v*.72);c.rotate(-pi/2);c.textAlign='center';c.font='bold 10px Inter';c.fillStyle='#437468';c.fillText('ПРОХОД '+ru(lane.w)+' м',0,4);c.restore()
+ rect((lane.x-lane.w/2)*s,(d-lane.d)*s,lane.w*s,lane.d*s,(darkUI()?'#1d4b44ba':'#d7e9e5a8'))
+ c.save();c.translate(u/2,v*.72);c.rotate(-pi/2);c.textAlign='center';c.font='bold 10px Inter';c.fillStyle=(darkUI()?'#8de1c8':'#437468');c.fillText('ПРОХОД '+ru(lane.w)+' м',0,4);c.restore()
  if(measures){meter([0,-19],[u,-19],ru(w)+' м');meter([u+s*1.03+5,0],[u+s*1.03+5,v],ru(d)+' м')}
  const body=(q,...a)=>rect((q.x-q.w/2)*s,(q.z-q.d/2)*s,q.w*s,q.d*s,...a)
  let checks=inspect(),bad=new Set(checks.hard.flatMap(e=>[e[0],e[2]]))
- for(let q of cols()){body(q,'#434952');c.fillStyle='#fff';c.textAlign='center';c.fillText('×',q.x*s,q.z*s+3)}
+ for(let q of cols()){body(q,(darkUI()?'#9ca8b8':'#434952'));c.fillStyle='#fff';c.textAlign='center';c.fillText('×',q.x*s,q.z*s+3)}
  if(zones)for(let id of ids()){c.setLineDash([4,3]);body(bounds(id,true),id==sel?'#fa57212a':'#fead4810',id==sel?amber:'#e5ac71');c.setLineDash([])}
  for(let i of ids()){
-  let q=bounds(i),a=q.w*s,b=q.d*s,x=q.x*s,y=q.z*s,im=pictures[i],edge=bad.has(i)?'#d22e22':i==sel?amber:own(i)?'#3973be':items[i].cat==='Кардио'?'#4b9986':'#858e98'
-  if(estimate(i))c.setLineDash([3,2]);body(q,i===sel?'#fff1ea':own(i)?'#e5efff':'white',edge,4,i===sel||bad.has(i)?2.4:1.2);c.setLineDash([])
+  let q=bounds(i),a=q.w*s,b=q.d*s,x=q.x*s,y=q.z*s,im=pictures[i],edge=bad.has(i)?(darkUI()?'#ff7167':'#d22e22'):i==sel?amber:own(i)?(darkUI()?'#80b3ff':'#3973be'):items[i].cat==='Кардио'?(darkUI()?'#6dcfb2':'#4b9986'):(darkUI()?'#a6b0bd':'#858e98')
+  if(estimate(i))c.setLineDash([3,2]);body(q,darkUI()?
+   (showPhotos&&im?.naturalWidth?(i===sel?'#ffe4d7':own(i)?'#c2d8fa':'#d5dbe2'):(i===sel?'#59372c':own(i)?'#223b5d':'#303844')):
+   (i===sel?'#fff1ea':own(i)?'#e5efff':'white'),edge,4,i===sel||bad.has(i)?2.4:1.2);c.setLineDash([])
   c.save();c.translate(x,y)
   if(showPhotos&&im?.naturalWidth){
    let rotate=false

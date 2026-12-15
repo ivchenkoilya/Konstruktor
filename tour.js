@@ -164,10 +164,10 @@ function drawMini(){
  const u=(n-s*w)/2,v=(n-s*d)/2
  tour.planRect={u,v,s}
  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,n,n);c.translate(u,v);c.scale(s,s)
- c.fillStyle='#e9edf0';c.fillRect(0,0,w,d);c.strokeStyle='#9da6ac';c.lineWidth=2/s;c.strokeRect(0,0,w,d)
+ c.fillStyle=darkUI()?'#20252c':'#e9edf0';c.fillRect(0,0,w,d);c.strokeStyle=darkUI()?'#586370':'#9da6ac';c.lineWidth=2/s;c.strokeRect(0,0,w,d)
  for(let i of [.05,.287,.713,.95]){c.fillStyle='#84b1c9';c.fillRect(w*i-w*.064,-.048,w*.128,.12)}
  for(let b of tour.blockers){
-  c.fillStyle=b.w===room().col&&b.d===room().col?'#1e2a36':'#95a1ab'
+  c.fillStyle=b.w===room().col&&b.d===room().col?(darkUI()?'#f0f3f5':'#1e2a36'):(darkUI()?'#718091':'#95a1ab')
   c.beginPath();c.roundRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d,.09);c.fill()
  }
  c.translate(...person);c.rotate(yaw)
