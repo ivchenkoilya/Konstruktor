@@ -83,8 +83,6 @@ dialog.wide{width:min(710px,95vw)}dialog::backdrop,#shade{background:rgba(25,32,
 .pick.current{border-color:var(--accent);background:#fff6f1}.pick img{width:96px;height:88px;object-fit:contain}
 .bigpic{width:100%;height:30vh;object-fit:contain;margin:5px 0 17px}
 #toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);z-index:20;background:#20232b;color:white;border-radius:12px;padding:12px 20px;font-size:13px;display:none;width:max-content;max-width:90vw;pointer-events:none}
-#movement{position:absolute;bottom:68px;left:12px;display:grid;grid-template-columns:repeat(3,39px);gap:4px}#movement button{background:white;font-size:17px;touch-action:none;box-shadow:0 2px 6px #0001}
-#movement button:first-child{grid-column:2}#movement button:nth-child(2){grid-column:1}
 @media(min-width:1001px) and (max-width:1190px){:root{--left:246px;--right:252px}.tile{gap:7px}.tiletext{font-size:12px}#filters{padding:12px 8px}#filters button{padding:4px 7px}.panel{padding:17px 14px}#over{left:10px;right:10px;gap:5px}.modes button{padding:6px 8px}#variants{font-size:12px;padding:0 9px}}
 @media(max-height:800px){:root{--head:62px}.cathead{padding-top:10px;padding-bottom:8px}.panel{padding-top:14px;padding-bottom:14px}.hero{max-height:152px}.tile{height:68px}.group{margin-top:14px}#tools{bottom:51px}#over{top:12px}}
 @media(max-width:1000px){
@@ -98,7 +96,6 @@ body.cat #catalog,body.det #details{display:flex}body.cat #shade,body.det #shade
 #tools{bottom:51px;gap:1px}#tools .vline{margin:0 3px}#tools button{min-width:31px;padding:6px}
 .modes button,.modes button:last-child{padding:6px 9px}#variants{font-size:12px;gap:5px;padding:0 9px}
 #history{gap:0}#budget{font-size:14px}#status{gap:4px;padding:0 8px}#guide{font-size:10.5px}
-#movement{bottom:110px}.panel{padding:14px 19px}.hero{height:146px}.cathead{padding:10px 15px 9px 18px}.tile{height:69px}
 #tag{font-size:10px}.panel h2{font-size:19px}
 }
 @media(max-width:680px){
@@ -124,3 +121,48 @@ header .primary{padding:0 10px;height:37px}header{gap:5px}#budget{font-size:13px
  #tools{bottom:51px}
 }
 @media(max-width:354px){#tools{gap:0}#tools .vline{margin:0 1px}#tools button{padding:4px}#variants{max-width:49vw}}
+
+/* Walkthrough and touch controls */
+#tourHud{display:none}
+body.walking header,body.walking #over,body.walking #tools,body.walking aside,body.walking #mobile,body.walking #status,body.walking #mobileInfo{display:none}
+body.walking main{height:100dvh}
+body.walking #space{inset:0;cursor:grab}
+body.walking #space:active{cursor:grabbing}
+body.walking #tourHud{display:block;position:absolute;inset:0;pointer-events:none;user-select:none;touch-action:none}
+.tourTop{position:absolute;left:max(19px,env(safe-area-inset-left));right:max(19px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));display:flex;gap:10px}
+.frost{background:#fffffff0;border:1px solid #ffffffbe;backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 6px 25px #0e162a1f,0 1px 5px #0e162a19;pointer-events:auto}
+.tourTop button{height:46px;padding:0 15px}
+.tourTop .square{padding:0;width:46px}
+#tourPlan svg:last-child{max-width:14px}
+#joystick{position:absolute;bottom:max(38px,calc(env(safe-area-inset-bottom) + 22px));left:max(38px,calc(env(safe-area-inset-left) + 22px));background:radial-gradient(circle,#151d2b63 8%,#34373955 53%,#fcfcfc39);border-radius:50%;width:150px;aspect-ratio:1;border:1.6px solid #ffffffee;box-shadow:inset 0 0 0 6px #ffffff18,0 4px 20px #0001;backdrop-filter:blur(4px);cursor:grab;pointer-events:auto;touch-action:none}
+#joystick>*{pointer-events:none}
+#stick{position:absolute;inset:29%;background:linear-gradient(145deg,#fff,#e6e9eb);border-radius:50%;box-shadow:0 4px 12px #0f17293d,inset 0 0 0 1.5px #ffffff,0 0 0 5px #ffffff30;transition:transform .13s ease-out}
+#stick:before{content:'';position:absolute;inset:41%;background:var(--accent);border-radius:50%;box-shadow:0 1px 4px #fe622442}
+#joystick.moving #stick{transition:none;box-shadow:0 3px 11px #14141c55,0 0 0 5px #fa5c273d,0 0 0 1px #ff5b24}
+#joystick span{position:absolute;top:50%;left:50%;width:10px;height:10px;margin:-5px 0 0 -5px;transform:rotate(var(--a,0deg)) translateY(-57px) rotate(45deg);border:solid white;border-width:2px 0 0 2px}
+#joystick span:nth-child(2){--a:90deg}#joystick span:nth-child(3){--a:180deg}#joystick span:nth-child(4){--a:270deg}
+.miniWrap{position:absolute;right:max(34px,calc(env(safe-area-inset-right) + 20px));bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px));padding:5px;width:144px;border-radius:20px;cursor:crosshair}
+#mini{display:block;width:100%;touch-action:none}
+#tourTip{opacity:0;transition:opacity .4s;position:absolute;bottom:40px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:12px;background:#1f272fc9;backdrop-filter:blur(8px);padding:10px 15px;color:white;border-radius:32px}
+#tourTip.visible{opacity:1}
+.dial{display:block;font-weight:700;font-size:14px;margin:6px 0 21px}
+.dial output{float:right;color:#c63e13}.dial input{display:block;width:100%;margin:12px 0;accent-color:var(--accent)}
+.sway{display:flex;gap:7px;align-items:center;margin-bottom:16px}.sway input{width:18px;height:18px;accent-color:var(--accent)}
+.modes [data-act="walk"]{color:#bc3f12;background:#fff2eb}
+.modes [data-act="walk"]:hover{background:#ffe5d9}
+@media (max-width:1210px){.modes [data-act="walk"] span{display:none}}
+@media(max-width:720px),(max-height:560px){
+ .tourTop{top:max(env(safe-area-inset-top),13px);left:max(env(safe-area-inset-left),12px);right:max(env(safe-area-inset-right),12px);gap:7px}
+ .tourTop button{height:41px;padding:0 10px;gap:3px;font-size:12px;border-radius:12px}
+ .tourTop .square{width:41px}
+ #tourPlan{max-width:42vw;padding:0 8px}
+ #tourPlan span{overflow:hidden;text-overflow:ellipsis}
+ #tourPlan svg:first-child{display:none}
+ #joystick{left:max(env(safe-area-inset-left),22px);width:126px;bottom:max(30px,calc(env(safe-area-inset-bottom) + 15px))}
+ #joystick span{transform:rotate(var(--a,0deg)) translateY(-46px) rotate(45deg)}
+ .miniWrap{right:max(env(safe-area-inset-right),16px);width:103px;padding:3px;bottom:max(31px,calc(env(safe-area-inset-bottom) + 15px));border-radius:15px}
+ #tourTip{bottom:calc(182px + env(safe-area-inset-bottom));font-size:11.5px}
+}
+@media(max-height:540px){#tourTip{display:none}}
+@media(max-width:366px){#tourPlan{max-width:34vw}}
+

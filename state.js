@@ -46,7 +46,9 @@ function valid(p){
  const validArr=(a,f)=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite)&&f(...a)
  return (!p.room.lanes||validArr(p.room.lanes,(...v)=>v.every(n=>n>=.3&&n<=4)))&&Object.keys(startRoom).every(k=>Number.isFinite(p.room[k])&&p.room[k]>=.05&&p.room[k]<=40)&&p.room.w>=4&&p.room.d>=4&&p.extra.every(q=>Array.isArray(q)&&new Set(q).size===q.length&&q.every(n=>stock.includes(n)))&&p.plans.every(q=>Object.entries(q).every(([i,v])=>order.includes(i)&&station(i)&&validArr(v,(x,z,a)=>Math.min(x,z)>=0&&Math.max(x,z)<=40&&[0,90,180,270].includes(a))))&&Object.entries(p.dims).every(([i,v])=>order.includes(i)&&station(i)&&validArr(v,(...n)=>Math.min(...n)>=50&&Math.max(...n)<=16000))
 }
+if(['file:','content:'].includes(location.protocol))project.active=2
 try{let p=JSON.parse(localStorage.getItem(keyStore));if(valid(p))project=p}catch{}
+if(new URLSearchParams(location.search).get('plan')==='free')project.active=2
 function save(){try{localStorage.setItem(keyStore,JSON.stringify(project))}catch{notify('Автосохранение недоступно. Скачайте проект через экспорт.')}}
 function record(prev){historyBack.push(prev);if(historyBack.length>80)historyBack.shift();forward.length=0;save()}
 function amend(fn){let before=copy(project);fn();record(before);refresh()}

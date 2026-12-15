@@ -9,6 +9,7 @@ function notify(s){clearTimeout(toastTime);$('toast').textContent=s;$('toast').s
 function hide(){body.classList.remove('cat','det')}
 function panel(kind){hide();body.classList.remove(kind==='cat'?'hideL':'hideR');if(small())body.classList.add(kind)}
 function modal(t,v,wide=false){
+ if(view==='walk')stopMotion()
  sheet.className=wide?'wide':'';sheet.innerHTML='<div class="modalhead"><h2>'+t+'</h2>'+btn('close','X','Закрыть')+'</div><div class="inside">'+v+'</div>'
  if(!sheet.open)sheet.showModal();sheet.scrollTop=0
 }
@@ -53,7 +54,8 @@ function tools(){
  let toggle=(a,i,t,on)=>btn(a,i,t,on?'marked':'')
  $('tools').innerHTML=view==='walk'?btn('orbit','Box','Выйти из прогулки','','Вернуться в 3D'):
  btn('pick','MousePointer2','Выбор и перемещение',mode==='pick'?'active':'')+btn('pan','Hand','Сдвинуть вид',mode==='pan'?'active':'')+line+btn('less','Minus','Отдалить')+btn('reset',null,'Вернуть исходный ракурс','',Math.round(zoom*100)+'%')+btn('more','Plus','Приблизить')+btn('reset','Scan','Показать весь зал')+line+toggle('measures','Ruler','Размеры зала',measures)+toggle('zones','SquareDashed','Рабочие зоны',zones)+(view==='flat'?toggle('photos','Image','Фотографии',showPhotos):toggle('labels','ListFilter','Номера станций',showLabels)+toggle('columns','Columns2','Укоротить колонны',!showColumns))
- $('movement').innerHTML=view==='walk'?['↑','←','↓','→'].map((c,i)=>btn('step:'+i,null,['Вперёд','Влево','Назад','Вправо'][i],'',c)).join(''):''
+ updateTour()
+ $('tourPlan').querySelector('span').textContent=names[project.active]
  document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('active',b.dataset.act===view))
  $('guide').textContent=view==='walk'?'Осмотр мышью · WASD или стрелки':small()?(view==='flat'?'Тяните за фото':'Проведите для поворота'):mode==='pan'?'Тяните для сдвига вида':view==='flat'?'Перетащите тренажёр мышью':'Тяните фон для поворота · Колесо для масштаба'
 }
@@ -148,7 +150,7 @@ function plans(){
  modal('Варианты расстановки',names.map((n,k)=>{
   let state=project.active;project.active=k;let pic=preview(250);project.active=state
   return '<button class="pick '+(k===state?'current':'')+'" data-act="variant:'+k+'"><img src="'+pic+'" alt=""><span>'+n+'<small>'+desc[k]+'</small><small>'+Object.keys(project.plans[k]).length+' '+({21:'станция',1:'станция',2:'станции',3:'станции',4:'станции'}[Object.keys(project.plans[k]).length]||'станций')+' · '+money(sum(k))+'</small></span>'+icon(k===state?'Check':'ChevronRight')+'</button>'
- }).join('')+'<p>Каждый вариант хранит свою расстановку и состав сметы. Изменения сохраняются в этом браузере.</p><div class="foot">'+btn('resetPlan','RotateCcw','Восстановить','outline','Сбросить текущий')+btn('clear','Trash2','Убрать всё','outline','Очистить')+'</div>')
+ }).join('')+'<p>Каждый вариант хранит свою расстановку и состав сметы. Изменения сохраняются в этом браузере.</p>'+(view==='walk'?'':'<div class="foot">'+btn('resetPlan','RotateCcw','Восстановить','outline','Сбросить текущий')+btn('clear','Trash2','Убрать всё','outline','Очистить')+'</div>'))
 }
 
 function preview(size){
@@ -191,16 +193,14 @@ function exportsMenu(){
  modal('Сохранить проект',pick('png','Image','Снимок текущего вида','PNG · выбранный ракурс и размеры')+pick('map','LayoutGrid','Схема сверху','PNG · фото с номерами, без интерфейса')+pick('pdf','FileText','План и смета','Выберите «Сохранить в PDF» в окне печати')+pick('save','Download','Скачать проект','Файл JSON для продолжения на другом устройстве')+pick('load','FolderOpen','Открыть проект','Загрузить сохранённый JSON')+'<p>Изменения автоматически сохраняются в браузере на этом устройстве.</p>')
 }
 function help(){
- modal('Управление', '<h3>Как расставить оборудование</h3><p>Выберите станцию в каталоге или на плане. Потяните за корпус, чтобы передвинуть его с шагом 5 см. Для точной привязки задайте координаты центра в свойствах. Поворот — R, удаление — Delete. В каждом варианте предусмотрено по одной станции каждого типа.</p><h3>Осмотр</h3><p>В режиме 3D потяните за пол для вращения. Масштаб меняется колесом или двумя пальцами. Значок руки включает сдвиг. Для прогулки выберите следы и двигайтесь стрелками или WASD.</p><h3>Условные обозначения</h3><p>В 2D синим показана собственность заказчика, пунктиром — предварительные размеры, стрелкой — ориентация. Квадрат с пунктиром на панели включает зоны подхода. Инвентарь учитывается у стоек только в смете.</p><p>Схема предварительная. Двери и пути эвакуации требуют обмера. Размеры матов и окон условные, 3D-модели стилизованы. Шведская стенка остаётся вне площадки.</p>')
+ modal('Управление', '<h3>Как расставить оборудование</h3><p>Выберите станцию в каталоге или на плане. Потяните за корпус, чтобы передвинуть его с шагом 5 см. Для точной привязки задайте координаты центра в свойствах. Поворот — R, удаление — Delete. В каждом варианте предусмотрено по одной станции каждого типа.</p><h3>Осмотр</h3><p>В режиме 3D потяните за пол для вращения. Масштаб меняется колесом или двумя пальцами. Значок руки включает сдвиг. Для прогулки нажмите на следы. Двигайтесь джойстиком слева или клавишами WASD. Ведите по экрану для обзора и нажимайте на тренажёры для просмотра карточек.</p><h3>Условные обозначения</h3><p>В 2D синим показана собственность заказчика, пунктиром — предварительные размеры, стрелкой — ориентация. Квадрат с пунктиром на панели включает зоны подхода. Инвентарь учитывается у стоек только в смете.</p><p>Схема предварительная. Двери и пути эвакуации требуют обмера. Размеры матов и окон условные, 3D-модели стилизованы. Шведская стенка остаётся вне площадки.</p>')
 }
-function reset(){zoom=1;pan=[0,0];az=-.46;el=.62;person=[room().w/2,room().d*.88];yaw=0;pitch=-.12;mode='pick';tools();request()}
+function reset(){zoom=1;pan=[0,0];az=-.46;el=.62;if(view==='walk')resetWalk();mode='pick';tools();request()}
 function changeView(v){
  if(v!=='flat'&&!renderer){notify('Для 3D нужен браузер с WebGL. Доступен план с фотографиями.');return}
+ if(view===v&&v==='walk')return
+ fingers.clear();drag=null;hide()
  view=v;reset()
-}
-function step(n){
- let angle=yaw+[0,-pi/2,pi,pi/2][n]
- person=[clamp(person[0]+Math.sin(angle)*.34,.1,room().w-.1),clamp(person[1]-Math.cos(angle)*.34,.1,room().d-.1)];request()
 }
 function magnify(v){zoom=clamp(v,.45,4.5);tools();request()}
 const actions={
@@ -209,14 +209,14 @@ const actions={
  hideCat:()=>{hide();if(!small())body.classList.add('hideL')},showCat:()=>panel('cat'),hideDetails:()=>{hide();if(!small())body.classList.add('hideR')},details:()=>panel('det'),
  focus:()=>{let on=!body.classList.contains('hideL')||!body.classList.contains('hideR');body.classList.toggle('hideL',on);body.classList.toggle('hideR',on);$('focus').innerHTML=icon(on?'Minimize':'Maximize')},
  filter:x=>{filter=x;$('list').scrollTop=0;catalog()},select:id=>{sheet.close();choose(id)},add,
- flat:()=>changeView('flat'),orbit:()=>changeView('orbit'),walk:()=>changeView('walk'),step,
+ flat:()=>changeView('flat'),orbit:()=>changeView('orbit'),walk:()=>changeView('walk'),tourSettings,homeTour:()=>{sheet.close();reset()},shot:()=>{actions.png();notify('Снимок подготовлен') },
  more:()=>magnify(zoom*1.18),less:()=>magnify(zoom/1.18),pick:()=>mode='pick',pan:()=>mode='pan',reset,
  zones:()=>zones=!zones,labels:()=>showLabels=!showLabels,columns:()=>showColumns=!showColumns,photos:()=>showPhotos=!showPhotos,measures:()=>measures=!measures,
  close:()=>sheet.close(),drop:id=>{sel=id;remove();bill()},
  variant:k=>{sheet.close();hide();project.active=+k;sel=ids().includes(sel)?sel:ids()[0]||null;save();reset();refresh()},
  locate:id=>{sheet.close();hide();sel=id;changeView('flat');zones=true;body.classList.remove('hideR');refresh()},
  resetPlan:()=>{sheet.close();amend(()=>{project.plans[project.active]=copy(defaults[project.active]);project.extra[project.active]=stock.slice();project.held[project.active]=[]});reset()},
- clear:()=>{sheet.close();amend(()=>{project.plans[project.active]={};project.extra[project.active]=[];sel=null});notify('План очищен. Отмена вернёт оборудование.')},
+ clear:()=>{sheet.close();amend(()=>{project.plans[project.active]={};project.extra[project.active]=[];sel=null});if(view==='walk')resetWalk();notify('План очищен. Отмена вернёт оборудование.')},
  roomReset:()=>Object.entries(startRoom).forEach(([k,v])=>$('roomform').elements[k].value=v),
  defaultDim:()=>{sheet.close();amend(()=>delete project.dims[sel])},
  png:()=>{render();let cv=document.createElement('canvas'),c=cv.getContext('2d');cv.width=ink.width;cv.height=ink.height;c.fillStyle='#f0f2f4';c.fillRect(0,0,cv.width,cv.height);if(view!=='flat')c.drawImage(world,0,0,cv.width,cv.height);c.drawImage(ink,0,0);download('-view.png',cv.toDataURL())},
@@ -240,14 +240,15 @@ document.addEventListener('keydown',e=>{
  let k=e.code
  if(e.target.matches('.tile')&&k==='Enter')return e.target.click()
  if(k==='Escape'){hide();if(view==='walk')changeView('orbit');else{sel=null;refresh()}return}
+ if(view==='walk')return
  if((e.ctrlKey||e.metaKey)&&['KeyZ','KeyY'].includes(k)){e.preventDefault();return k==='KeyY'||e.shiftKey?actions.redo():actions.undo()}
- if(view==='walk'){let n=['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','KeyW','KeyA','KeyS','KeyD'].indexOf(k);if(n>=0){e.preventDefault();step(n%4)}return}
  if(k==='Delete'||k==='Backspace')remove();if(k==='KeyR'&&!e.ctrlKey&&!e.metaKey)rotate()
 })
 const fingers=new Map()
 let pinchStart
 const dist=()=>{let [a,b]=[...fingers.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])}
 ink.onpointerdown=e=>{
+ if(view==='walk')return beginLook(e)
  ink.setPointerCapture(e.pointerId);let x=e.offsetX,y=e.offsetY
  fingers.set(e.pointerId,[x,y])
  if(fingers.size>1){if(drag?.moved&&drag.before)record(drag.before);drag=null;pinchStart=[dist()||1,zoom];return}
@@ -256,6 +257,7 @@ ink.onpointerdown=e=>{
  if(id){drag.before=copy(project);drag.origin=locate(x,y);drag.start=plan()[id].slice();sel=id;request()}
 }
 ink.onpointermove=e=>{
+ if(view==='walk')return moveLook(e)
  let x=e.offsetX,y=e.offsetY
  if(fingers.has(e.pointerId))fingers.set(e.pointerId,[x,y])
  if(fingers.size>1){if(view!=='walk')magnify(pinchStart[1]*dist()/pinchStart[0]);return}
@@ -264,12 +266,13 @@ ink.onpointermove=e=>{
  drag.moved=true
  if(drag.id){
   let [u,v]=locate(x,y);move(drag.id,drag.start[0]+u-drag.origin[0],drag.start[1]+v-drag.origin[1],true);status()
- }else if(view==='walk'){yaw=drag.yaw-dx*.006;pitch=clamp(drag.pitch+dy*.005,-1.3,1)}
+ }
  else if(drag.shift)pan=[drag.pan[0]+dx,drag.pan[1]+dy]
  else{az=drag.az-dx*.007;el=clamp(drag.el+dy*.005,.13,1.52)}
  request()
 }
 ink.onpointerup=ink.onpointercancel=e=>{
+ if(view==='walk')return endLook(e)
  fingers.delete(e.pointerId);if(!drag)return
  const d=drag;drag=null
  if(d.id&&d.moved){record(d.before);refresh();if(small())notify(items[d.id].name+' · позиция сохранена')}
@@ -277,9 +280,10 @@ ink.onpointerup=ink.onpointercancel=e=>{
  else if(!d.moved&&view!=='walk'&&mode==='pick'){sel=null;refresh()}
 }
 ink.oncontextmenu=e=>e.preventDefault()
-ink.onwheel=e=>{e.preventDefault();view==='walk'?step(e.deltaY<0?0:2):magnify(zoom*Math.exp(-e.deltaY*.0012))}
+ink.onwheel=e=>{e.preventDefault();if(view!=='walk')magnify(zoom*Math.exp(-e.deltaY*.0012))}
 document.querySelectorAll('[data-i]').forEach(n=>n.outerHTML=icon(n.dataset.i))
 mobile.innerHTML=[['showCat','Dumbbell','Каталог'],['details','SlidersHorizontal','Свойства'],['room','Ruler','Размеры'],['bill','ClipboardList','Смета']].map(([a,i,s])=>btn(a,i,s,'',s)).join('')
 setup();refresh();new ResizeObserver(request).observe(space)
+if(renderer&&new URLSearchParams(location.search).get('walk')==='1')changeView('walk')
 document.fonts.ready.then(request)
 

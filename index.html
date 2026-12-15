@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ALIV SPORT · Конструктор зала</title><link rel="stylesheet" href="style.css"></head>
+<title>ALIV SPORT · Конструктор зала</title><link rel="stylesheet" href="style.css?v=4"></head>
 <body>
 <header>
 <div class="logo"><svg viewBox="0 0 42 32"><path d="M0 30 17 2h10L10 30zm15 0 6-10h8l-4-7 6-10 11 27z" fill="#fa5524"/></svg>ALIV<span>SPORT</span></div>
@@ -25,10 +25,21 @@
 <button id="showcat" class="float" data-act="showCat" title="Каталог"><i data-i="Dumbbell"></i></button>
 <button id="variants" data-act="plans" class="float"><i data-i="Layers"></i><span id="planname"></span><i data-i="ChevronDown"></i></button>
 <div class="spacer"></div>
-<div class="float modes"><button data-act="flat"><i data-i="LayoutGrid"></i>2D</button><button data-act="orbit"><i data-i="Box"></i>3D</button><button data-act="walk" title="Прогулка от первого лица"><i data-i="Footprints"></i></button></div>
+<div class="float modes"><button data-act="flat"><i data-i="LayoutGrid"></i>2D</button><button data-act="orbit"><i data-i="Box"></i>3D</button><button data-act="walk" title="Прогулка от первого лица" aria-label="Прогулка"><i data-i="Footprints"></i><span>Прогулка</span></button></div>
 <button id="focus" class="float" title="Развернуть план" data-act="focus"><i data-i="Maximize"></i></button>
 </div>
-<div id="mobileInfo"></div><div id="movement"></div>
+<div id="mobileInfo"></div><div id="tourHud">
+<div class="tourTop">
+<button class="frost" data-act="orbit" title="Выйти из прогулки"><i data-i="ChevronLeft"></i>К плану</button>
+<button class="frost" data-act="plans" id="tourPlan"><i data-i="Layers"></i><span>Вариант</span><i data-i="ChevronDown"></i></button>
+<div class="spacer"></div>
+<button class="frost square" data-act="shot" aria-label="Снимок" title="Снимок зала"><i data-i="Camera"></i></button>
+<button class="frost square" data-act="tourSettings" aria-label="Настройки прогулки" title="Настройки прогулки"><i data-i="SlidersHorizontal"></i></button>
+</div>
+<div id="tourTip"></div>
+<div id="joystick" role="group" aria-label="Джойстик движения" title="Потяните для движения"><span></span><span></span><span></span><span></span><div id="stick"></div></div>
+<div class="miniWrap frost"><canvas width="300" height="300" id="mini" aria-label="Карта зала" title="Нажмите для перехода"></canvas></div>
+</div>
 <div id="tools" class="float"></div>
 <div id="status"><button data-act="check" id="warning"></button><span id="guide"></span><button data-act="help" title="Как пользоваться"><i data-i="CircleHelp"></i></button></div>
 </section>
@@ -36,6 +47,6 @@
 </main>
 <nav id="mobile"></nav><div id="shade"></div>
 <dialog id="modal"></dialog><div id="toast" role="status"></div><input type="file" id="pick" accept=".json" hidden>
-<script src="three.min.js"></script><script src="icons.js"></script><script src="catalog.js"></script>
-<script src="machines.js"></script><script src="state.js"></script><script src="view.js"></script><script src="app.js"></script>
+<script src="three.min.js?v=4"></script><script src="icons.js?v=4"></script><script src="catalog.js?v=4"></script>
+<script src="machines.js?v=4"></script><script src="state.js?v=4"></script><script src="view.js?v=4"></script><script src="finish.js?v=4"></script><script src="interior.js?v=4"></script><script src="tour.js?v=4"></script><script src="app.js?v=4"></script>
 </body></html>

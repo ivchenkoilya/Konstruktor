@@ -13,29 +13,30 @@ function shape(g,geo,x,y,z,w,h,d,m){
 }
 function block(g,...args){return shape(g,unit,...args)}
 function buildMachine(id){
- const g=new T.Group(),b=(...a)=>block(g,...a),sides=[-1,1]
+ const g=new T.Group(),b=(...a)=>shape(g,roundEdge,...a),sides=[-1,1]
  const rod=(a,b,t=.07,c=metal,round=false)=>{
-  const p=V(...a),q=V(...b),v=q.clone().sub(p),o=shape(g,round?cyl:unit,...p.lerp(q,.5).toArray(),t,v.length(),t,c)
+  const p=V(...a),q=V(...b),v=q.clone().sub(p),o=shape(g,round?cyl:roundEdge,...p.lerp(q,.5).toArray(),t,v.length(),t,c)
   o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return o
  }
  const pipe=(a,b,t=.042,c=pad)=>rod(a,b,t,c,true)
  const disk=(x,y,z,r=.21,t=.07,c=pad)=>pipe([x-t/2,y,z],[x+t/2,y,z],r*2,c)
  function weight(x,y,z,r=.21){
   disk(x,y,z,r,.082);disk(x,y,z,r*.82,.088,metal);disk(x,y,z,r*.35,.10);disk(x,y,z,.04,.12,steel)
+  for(const k of sides)shape(g,ringGeo,x+k*.045,y,z,r*.73,r*.73,r*.73,alloy).rotation.y=pi/2
  }
  function cushion(x,y,z,w,d,a=0){
-  b(x,y-.025,z,w+.003,.067,d,metal).rotation.x=a
-  b(x,y,z,w,.084,d,pad).rotation.x=a
+  for(const [offset,width,height,c] of [[-.054,.96,.048,metal],[-.016,1.008,.055,0x353942],[.009,1,.081,0x1c2026]]){
+   shape(g,foam,x,y+offset*Math.cos(a),z+offset*Math.sin(a),w*width,height,d*width,c).rotation.x=a
+  }
  }
  function base(z,w=.62){
   b(0,.063,z,w,.075,.09,metal)
   for(let sign of sides)b(sign*w*.48,.055,z,.09,.11,.13,pad)
  }
  function screen(h,z,w=.42){
-  b(0,h,z,w,.28,.085,pad).rotation.x=-.37
-  b(0,h+.016,z+.048,w*.84,.206,.014,0x354754).rotation.x=-.37
-  for(let i=0;i<7;i++)b((i-3)*w*.09,h+.04,z+.05,w*.06,.012*(i+1),.01,i%2?0x8dbcd0:0xc2ecf6)
-  b(0,h-.107,z+.097,.074,.032,.03,accent)
+  shape(g,foam,0,h,z,w,.28,.085,pad).rotation.x=-.37
+  shape(g,plane,0,h+.018,z+.046,w*.877,.214,1,lcd).rotation.x=-.37
+  b(0,h-.101,z+.093,.064,.019,.016,accent).rotation.x=-.37
  }
  function stack(x,z,h=2.1){
   for(let sign of sides){
@@ -43,7 +44,11 @@ function buildMachine(id){
   }
   b(x,h-.07,z,.62,.14,.21,metal);b(x,.1,z,.61,.12,.26,metal)
   for(let i=0;i<15;i++)b(x,.19+i*.052,z,.39,.047,.186,pad)
-  b(x,.58,z+.11,.044,.032,.05,accent)
+  shape(g,plane,x-.121,.554,z+.095,.074,.78,1,selectorScale)
+  b(x,.553,z+.114,.047,.032,.065,accent)
+  pipe([x,.94,z],[x,h-.083,z],.012,metal)
+  disk(x,h-.087,z,.068,.071,pad);disk(x,h-.087,z,.028,.08,steel)
+  for(let j=0;j<15;j++)pipe([x,.19+j*.052,z+.093],[x,.19+j*.052,z+.098],.017,0x050608)
   b(x,h-.23,z,.41,.13,.06,pad);b(x,h-.21,z+.035,.21,.03,.014,steel)
  }
  if(id==1){
@@ -147,7 +152,10 @@ function buildMachine(id){
    for(let i=0;i<10;i++){
     let x=-1.02+.226*i
     pipe([x,y+.11,z-.145],[x,y+.11,z+.145],.036,steel)
-    for(let k of sides)pipe([x,y+.11,z+k*.076],[x,y+.11,z+k*.17],.14+.005*i+(1-j)*.025,pad)
+    for(let k of sides){
+     let r=.143+.005*Math.floor(i/2)+(1-j)*.042
+     shape(g,hex,x,y+.11,z+k*.123,r,.094,r,pad).rotation.x=pi/2
+    }
    }
   }
  }else if(id==17){
@@ -193,13 +201,14 @@ function buildMachine(id){
    for(let k of sides){b(k*.31,.31,.73,.28,.08,.5,alloy).rotation.x=.64;weight(k*.36,.82,-.6)}
   }
  }
+ detailMachine(id,g,b,rod,pipe,disk)
  // Combine repeated parts into instanced meshes.
  const root=new T.Group(),parts=new Map(),bb=new T.Box3().setFromObject(g),size=bb.getSize(V()),mid=bb.getCenter(V())
- for(let o of g.children){let key=o.geometry.uuid+o.material.uuid;if(!parts.has(key))parts.set(key,[]);parts.get(key).push(o)}
+ for(let o of g.children){let shared=o.material.map?o.material:o.material===paint(steel)?steelCoat:powderCoat;o.userData.shared=shared;let key=o.geometry.uuid+shared.uuid;if(!parts.has(key))parts.set(key,[]);parts.get(key).push(o)}
  for(let arr of parts.values()){
-  let inst=new T.InstancedMesh(arr[0].geometry,arr[0].material,arr.length)
-  arr.forEach((o,i)=>{o.position.sub(V(mid.x,bb.min.y,mid.z));o.updateMatrix();inst.setMatrixAt(i,o.matrix)})
-  inst.castShadow=inst.receiveShadow=true;root.add(inst)
+  let inst=new T.InstancedMesh(arr[0].geometry,arr[0].userData.shared,arr.length)
+  arr.forEach((o,i)=>{o.position.sub(V(mid.x,bb.min.y,mid.z));o.updateMatrix();inst.setMatrixAt(i,o.matrix);if(!o.material.map)inst.setColorAt(i,o.material.color)})
+  inst.castShadow=inst.receiveShadow=!inst.material.map;root.add(inst)
  }
  root.userData={id,size};return root
 }

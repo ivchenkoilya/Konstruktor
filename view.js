@@ -7,21 +7,16 @@ function texture(w,h,draw){
 }
 const lightTex=texture(256,256,(c,w,h)=>{
  c.fillStyle='#b9b9b7';c.fillRect(0,0,w,h)
- for(let i=0;i<17500;i++){c.fillStyle=Math.random()>.5?'#ffffff30':'#2222222a';c.fillRect(Math.random()*w,Math.random()*h,1.7,1.7)}
+ for(let i=0;i<17500;i++){c.fillStyle=Math.random()>.5?'#ffffff24':'#2222221f';c.fillRect(Math.random()*w,Math.random()*h,1.7,1.7)}
  c.strokeStyle='#888987';c.lineWidth=2;c.strokeRect(0,0,w,h);c.strokeStyle='#dbdcda';c.lineWidth=1;c.strokeRect(2,2,w-4,h-4)
 })
 lightTex.wrapS=lightTex.wrapT=T.RepeatWrapping
 const floorMaterial=new T.MeshStandardMaterial({map:lightTex,roughness:.89})
-const sunTex=texture(256,256,c=>{
- const gr=c.createLinearGradient(0,0,45,256);gr.addColorStop(0,'#a8c9df');gr.addColorStop(.55,'#edfafc');gr.addColorStop(1,'#add1dd');c.fillStyle=gr;c.fillRect(0,0,256,256)
- for(let i=0;i<22;i++){c.fillStyle='#94b6c755';c.fillRect(Math.random()*256,150+Math.random()*95,30,120)}
- c.fillStyle='#ffffff45';c.beginPath();c.moveTo(180,0);c.lineTo(260,0);c.lineTo(110,260);c.lineTo(25,260);c.fill()
-})
-const glass=new T.MeshBasicMaterial({map:sunTex}),logoMat=new T.MeshBasicMaterial({map:texture(1024,256,c=>{
+const logoMat=new T.MeshBasicMaterial({map:texture(1024,256,c=>{
  c.fillStyle='#212327';c.fillRect(0,0,1024,256);c.font='italic 900 142px Arial';c.fillStyle='white';c.fillText('ALIV',70,175);c.fillStyle='#ff5a22';c.fillText('SPORT',425,175)
 })})
 const shadeTex=texture(128,128,c=>{let grad=c.createRadialGradient(64,64,7,64,64,64);grad.addColorStop(0,'#16191dd9');grad.addColorStop(.52,'#16191d7a');grad.addColorStop(1,'#16191d00');c.fillStyle=grad;c.fillRect(0,0,128,128)})
-const shadeMat=new T.MeshBasicMaterial({map:shadeTex,transparent:true,opacity:.83,depthWrite:false}),plane=new T.PlaneGeometry()
+const shadeMat=new T.MeshBasicMaterial({map:shadeTex,transparent:true,opacity:.62,depthWrite:false}),plane=new T.PlaneGeometry()
 function shadow(g,x,z,w,d){
  let m=new T.Mesh(plane,shadeMat);g.add(m);m.rotation.x=-pi/2;m.position.set(x,.004,z);m.scale.set(w,d,1);return m
 }
@@ -36,20 +31,20 @@ function outline(){
  block(g,0,.009,0,1,.002,1,zoneMat);g.children.forEach(o=>o.castShadow=false);scene.add(g);return g
 }
 function makeRoom(){
- if(shell)scene.remove(shell)
+ if(shell){shell.traverse(o=>{if(o.isInstancedMesh)o.dispose()});scene.remove(shell)}
  shell=new T.Group();scene.add(shell);columns.clear();shell.add(columns);facade=new T.Group();shell.add(facade)
  const {w,d,h,col}=room(),mid=w/2,beam=0xe7e3da
  const box=(...a)=>block(shell,...a),wall=(...a)=>{let b=block(facade,...a);b.castShadow=false;return b}
  ceiling=new T.Group();shell.add(ceiling)
  const wallPanel=(...a)=>{let o=block(ceiling,...a);o.castShadow=false;return o}
- wallPanel(mid,h+.055,d/2,w+2,.11,d,0xf5f3ed)
+ wallPanel(mid,h+.055,d/2,w+2,.11,d,plaster)
  for(let z of [room().pz,room().pz+room().dz])wallPanel(mid,h-.115,z,w+2,.23,.4,0xdedbd4)
  for(let x of [-1.04,w+1.04])wallPanel(x,h/2,d/2,.12,h,d,0xdedcd4)
  wallPanel(mid,h/2,d+.065,w+2,h,.13,0xe2dfd8)
  for(let j=0;j<4;j++)for(let k=0;k<4;k++){
    let x=(j+.5)*w/4,z=(k+.5)*d/4
-   wallPanel(x,h-.026,z,1.12,.056,.55,0x818082)
-   wallPanel(x,h-.059,z,1.04,.015,.48,new T.MeshBasicMaterial({color:0xffffff}))
+   wallPanel(x,h-.026,z,1.65,.056,.23,0x858585)
+   wallPanel(x,h-.059,z,1.59,.015,.186,downlight)
  }
  lightTex.repeat.set(w,d)
  box(mid,-.156,d/2,w+1.93,.21,d+.04,0x444549)
@@ -64,7 +59,7 @@ function makeRoom(){
  for(let i of [.051,.287,.713,.949]){
   let x=w*i,ww=w*.173,wh=h*.525,y=h*.535
   wall(x,y,.021,ww+.19,wh+.23,.07,0xfefefa)
-  wall(x,y,.074,ww+.06,wh+.06,.058,alloy);wall(x,y,.107,ww,wh,.025,glass)
+  wall(x,y,.074,ww+.06,wh+.06,.058,alloy);wall(x,y,.107,ww,wh,.025,city)
   for(let k of [-.5,0,.5])wall(x+ww*k,y,.133,.05,wh+.085,.087,0xfafaf8)
   wall(x,y+.21*wh,.132,ww,.054,.071,0xfafaf8);wall(x,y-wh/2-.055,.135,ww+.24,.076,.25,0xfafafa)
   let rh=h*.14
@@ -73,25 +68,34 @@ function makeRoom(){
  }
  const nw=w*.21
  wall(mid,h/2,.033,nw,h,.106,0x262625)
- for(let n=0;n<27;n++)wall(mid+nw*(n-13)/27,h/2,.113,nw/42,h,.081,0x966742)
+ for(let n=0;n<27;n++)wall(mid+nw*(n-13)/27,h/2,.113,nw/42,h,.081,timber)
  wall(mid,h*.63,.19,nw*.98,nw*.27,.083,logoMat)
  for(let c of cols()){
   let pole=(y,s,t,m)=>{let ob=block(columns,c.x,y,c.z,s,t,s,m);ob.userData.base=y;ob.userData.sz=t;return ob}
   pole(h/2,col,h,0xe1dfd7);pole(.41,col+.022,.82,0x51565a);pole(.83,col+.028,.056,orange);pole(h-.09,col+.06,.17,0xd4d0c8);shadow(shell,c.x,c.z,col*2.9,col*2.9)
  }
+ roomDetails(wallPanel,w,d,h)
+ ;[shell,facade,ceiling].forEach(mergeShell)
 }
+let shadowKey=''
 function setup(){
  for(let i of order){
   if(items[i].photo){let im=new Image();im.onload=()=>{if(view==='flat')request()};im.src=items[i].photo;pictures[i]=im}
  }
  try{renderer=new T.WebGLRenderer({canvas:world,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch{view='flat';return}
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
- let sun=new T.DirectionalLight(0xfff3e5,2.18);sun.position.set(-3,15,1);sun.target.position.set(5,0,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
- Object.assign(sun.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.1,far:48});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false
+ world.addEventListener('webglcontextrestored',()=>{shadowKey='';request()})
+ let sun=new T.DirectionalLight(0xfff7f0,1.94);sun.position.set(-3,15,1);sun.target.position.set(5,0,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+ Object.assign(sun.shadow.camera,{left:-11,right:11,bottom:-11,top:11,near:.1,far:48});sun.shadow.radius=3;sun.shadow.normalBias=.014;sun.shadow.bias=-.0002
  let fill=new T.DirectionalLight(0xe4efff,.95);fill.position.set(2,5,4)
- scene.add(new T.HemisphereLight(0xfffaff,0xd2c7bd,1.62),sun,sun.target,fill)
+ scene.add(new T.HemisphereLight(0xfffaff,0xd2c7bd,1.85),sun,sun.target,fill)
  for(let id of order.filter(station)){
   let g=buildMachine(id);models[id]=g;scene.add(g);g.userData.sh=shadow(scene,0,0,1,1)
+  if(id==18){
+   scene.remove(g.userData.sh);const pair=new T.Group()
+   for(let k of [-1,1])shadow(pair,k*.261,0,.24,1)
+   g.userData.sh=pair;scene.add(pair)
+  }
   halos[id]=outline()
  }
  selector=outline()
@@ -99,7 +103,7 @@ function setup(){
 function adjustCamera(){
  let {w,d,h}=room()
  if(view==='walk'){
-  cam=eye;eye.aspect=W/H;eye.updateProjectionMatrix();eye.position.set(person[0],1.66,person[1]);eye.rotation.order='YXZ';eye.rotation.y=-yaw;eye.rotation.x=pitch;eye.updateMatrixWorld();return
+  cam=eye;eye.aspect=W/H;eye.fov=tour.prefs.fov;eye.updateProjectionMatrix();eye.position.set(person[0],Math.min(room().h-.28,tour.prefs.eyes)+tour.bob,person[1]);eye.rotation.order='YXZ';eye.rotation.y=-yaw;eye.rotation.x=pitch;eye.updateMatrixWorld();return
  }
  let a=Math.abs(Math.sin(az)),b=Math.abs(Math.cos(az)),ww=(w+2)*b+(d+.3)*a,hh=((w+2)*a+(d+.3)*b)*Math.sin(el)+h*Math.cos(el)
  let safeW=W-(small()?30:70),safeH=H-(small()?137:158)
@@ -117,6 +121,9 @@ function draw3(){
  adjustCamera()
  ceiling.visible=view==='walk';world.classList.toggle('indoor',ceiling.visible);facade.visible=view==='walk'||Math.cos(az)>-.03
  columns.children.forEach(o=>{let factor=showColumns||view==='walk'?1:.07;o.scale.y=o.userData.sz*factor;o.position.y=o.userData.base*factor})
+ const key=JSON.stringify([prevRoom,view,showColumns,plan(),project.dims])
+ if(key!==shadowKey){shadowKey=key;renderer.shadowMap.needsUpdate=true}
+ else if(view==='walk'){renderer.render(scene,cam);drawMini();return}
  const busy=inspect(),conflict=new Set(busy.hard.flatMap(x=>[x[0],x[2]]))
  for(let [i,g] of Object.entries(models)){
   const {size,sh}=g.userData;let p=plan()[i]
@@ -125,6 +132,7 @@ function draw3(){
   let [x,z,r]=p,[d,w,h]=dims(i).map(v=>v/1000)
   g.position.set(x,0,z);g.rotation.y=-r*pi/180;g.scale.set(w/size.x,h/size.y,d/size.z)
   sh.position.set(x,.005,z);sh.rotation.order='YXZ';sh.rotation.y=g.rotation.y;sh.scale.set(w*1.58,d*1.46,1)
+  if(i==18)sh.rotation.x=0
   if((zones||conflict.has(i))&&view!=='walk'){
    const q=bounds(i,!conflict.has(i));line.visible=true;line.position.set(q.x,0,q.z);line.scale.set(q.w,1,q.d);line.children.slice(0,4).forEach(o=>o.material=conflict.has(i)?red:orange)
   }
@@ -132,7 +140,7 @@ function draw3(){
  selector.visible=!!plan()[sel]&&view!=='walk'
  if(selector.visible){let b=bounds(sel);selector.position.set(b.x,0,b.z);selector.scale.set(b.w+.082,1,b.d+.082)}
  renderer.render(scene,cam)
- if(view==='walk')return
+ if(view==='walk'){drawMini();return}
  let {w,d}=room()
  if(measures&&Math.cos(az)>0){
   meter(screenPos(0,0,d+.72+7/scale),screenPos(w,0,d+.72+7/scale),ru(w)+' м')
